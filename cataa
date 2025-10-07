@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chatbot de Amor 💕</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', sans-serif;
+      background: url('IMG_3305.jpg') no-repeat center center fixed;
+      background-size: cover;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      backdrop-filter: blur(8px);
+    }
+
+    #chat-container {
+      background-color: rgba(255, 182, 193, 0.8);
+      width: 90%;
+      max-width: 420px;
+      border-radius: 20px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+      padding: 20px;
+      color: white;
+    }
+
+    #chat-box {
+      max-height: 400px;
+      overflow-y: auto;
+      margin-bottom: 20px;
+    }
+
+    .bot-message, .user-message {
+      background-color: rgba(255, 105, 180, 0.7);
+      color: white;
+      padding: 12px;
+      border-radius: 18px;
+      margin-bottom: 10px;
+      width: fit-content;
+      max-width: 80%;
+    }
+
+    .user-message {
+      background-color: rgba(255, 192, 203, 0.8);
+      align-self: flex-end;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    button {
+      background-color: #ffb6c1;
+      border: none;
+      padding: 10px;
+      border-radius: 12px;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      background-color: #ff69b4;
+    }
+  </style>
+</head>
+<body>
+  <div id="chat-container">
+    <div id="chat-box"></div>
+    <div id="options" class="options"></div>
+  </div>
+
+  <script>
+    const chatBox = document.getElementById('chat-box');
+    const optionsContainer = document.getElementById('options');
+
+    const messages = [
+      {
+        text: "Hola Cata!! Soy Melcocho, el chatbot que creó Johannes para el regalo de tu cuarto mes 💕 ¿Estás lista?",
+        options: [
+          { text: "Siii", next: 1 },
+          { text: "Siuuu, ya mismoo", next: 1 }
+        ]
+      },
+      {
+        text: "Siuuuuuu, empecemossss 💖 Cuando respondas todas bien habrá una pequeña sorpresa!!!",
+        nextQuiz: true
+      }
+    ];
+
+    const quiz = [
+      {
+        question: "¿Por qué enamoras a Johis?",
+        options: [
+          { text: "Porque le encanta tu personalidad", correct: false },
+          { text: "Porque le encanta tu físico", correct: false },
+          { text: "Porque eres increíble", correct: false },
+          { text: "Porque eres una mujer inigualable: la mejor del mundo, fuerte, trabajadora, hermosa, con un corazón enorme y un brillo único. Johis se enamora más de ti cada día 💘", correct: true }
+        ]
+      },
+      {
+        question: "¿De qué forma te ama Johis?",
+        options: [
+          { text: "Solo te ama cuando haces las cosas bien", correct: false },
+          { text: "Te ama a veces", correct: false },
+          { text: "Te ama incondicionalmente, sin importar la situación o el momento. En las buenas y en las malas, siempre te elige y siempre te ama ❤️", correct: true }
+        ]
+      },
+      {
+        question: "¿Qué le enseñó este mes a Johis?",
+        options: [
+          { text: "Que entrenar contigo es lo mejor", correct: false },
+          { text: "Que bailar contigo lo hace feliz", correct: false },
+          { text: "Que este mes reafirmó que su amor va más allá del tiempo o la distancia. Lo importante es cómo se apoyan, se eligen y se siguen amando 💕 (Mensaje de Johis: Te amo, mi hermosa)", correct: true }
+        ]
+      },
+      {
+        question: "¿Qué sueña Johis para su futuro contigo?",
+        options: [
+          { text: "Tener mil aventuras juntos y reírse hasta en los días difíciles", correct: false },
+          { text: "Construir una vida contigo, llena de amor, complicidad y paz", correct: false },
+          { text: "Amarte todos los días, verte cumplir tus sueños y seguir siendo tu compañero de vida, pase lo que pase", correct: false },
+          { text: "Todas las anteriores 💞", correct: true }
+        ]
+      }
+    ];
+
+    let quizStep = 0;
+
+    function showMessage(text, sender = 'bot') {
+      const messageDiv = document.createElement('div');
+      messageDiv.classList.add(sender === 'bot' ? 'bot-message' : 'user-message');
+      messageDiv.innerHTML = text;
+      chatBox.appendChild(messageDiv);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function showOptions(options) {
+      optionsContainer.innerHTML = '';
+      options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.textContent = opt.text;
+        btn.onclick = () => handleOption(opt);
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    function handleOption(opt) {
+      showMessage(opt.text, 'user');
+      optionsContainer.innerHTML = '';
+
+      if (opt.next !== undefined) {
+        nextMessage(opt.next);
+      } else if (opt.nextQuiz) {
+        setTimeout(() => askQuestion(0), 1000);
+      } else if (quizStep < quiz.length) {
+        if (opt.correct) {
+          quizStep++;
+          if (quizStep < quiz.length) {
+            setTimeout(() => askQuestion(quizStep), 1000);
+          } else {
+            setTimeout(() => showFinal(), 1000);
+          }
+        } else {
+          showMessage('Esa respuesta está mal, trata de nuevo 💭 Johis te manda a decir: "Yo te amo masssss" ❤️');
+          setTimeout(() => askQuestion(quizStep), 1500);
+        }
+      }
+    }
+
+    function nextMessage(index) {
+      const msg = messages[index];
+      showMessage(msg.text);
+      if (msg.options) {
+        showOptions(msg.options);
+      } else if (msg.nextQuiz) {
+        setTimeout(() => askQuestion(0), 1500);
+      }
+    }
+
+    function askQuestion(index) {
+      const q = quiz[index];
+      showMessage(q.question);
+      showOptions(q.options);
+    }
+
+    function showFinal() {
+      showMessage('🎉 Felicitaciones Cata!!! Esta es la sorpresa que Johis te manda con mucho amor:');
+      setTimeout(() => {
+        showMessage('<a href="https://www.canva.com/design/DAG1E41Xmxs/W9dsyvPGAFABLAbtGP5yHQ/edit?utm_content=DAG1E41Xmxs&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton" target="_blank" style="color:white; font-weight:bold;">Haz clic aquí para ver tu sorpresa 💝</a>');
+      }, 1500);
+    }
+
+    nextMessage(0);
+  </script>
+</body>
+</html>
